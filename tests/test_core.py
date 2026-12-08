@@ -75,3 +75,13 @@ class CliTest(unittest.TestCase):
             from sqlitebackup.cli import main
             code = main([str(source), '--out', str(root / 'backups'), '--keep', '1', '--json'])
             self.assertEqual(code, 0)
+
+    def test_zero_keep_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'app.db'
+            with sqlite3.connect(source) as conn:
+                conn.execute('CREATE TABLE t (id INTEGER PRIMARY KEY)')
+            from sqlitebackup.cli import main
+            code = main([str(source), '--out', str(root / 'backups'), '--keep', '0'])
+            self.assertEqual(code, 1)
